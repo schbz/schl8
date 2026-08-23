@@ -512,8 +512,10 @@ impl SettingsDialog {
                 )
                 .on_hover_text(
                     "Installs a LaunchAgent (~/Library/LaunchAgents) so Schl8 \
-                     starts with macOS and sits in the menu bar, keeping the \
-                     global quick-note hotkeys available",
+                     starts with macOS \u{2014} in the background: no window, \
+                     just the menu-bar item with the global hotkeys armed. The \
+                     window appears when you ask for it. Takes effect at the \
+                     next login.",
                 );
                 ui.label(
                     RichText::new("After every save, run (optional)")

@@ -283,6 +283,9 @@ pub struct App {
     /// window). The jot floats in its own window and hides the main one
     /// while open; this remembers what to restore to.
     main_visible: bool,
+    /// Create the window hidden. Set by `--background`; the login item
+    /// uses it so a reboot arms the hotkeys without opening a window.
+    start_hidden: bool,
     /// True while the main window is hidden specifically because the jot
     /// window is open.
     main_hidden_for_jot: bool,
@@ -371,6 +374,7 @@ impl App {
             jot_last_geometry: None,
             lock_deferred_notified: false,
             main_visible: true,
+            start_hidden: false,
             main_hidden_for_jot: false,
         }
     }
@@ -1157,6 +1161,23 @@ impl App {
     }
 
     /// Launch the GUI window. Blocks until the window is closed.
+    /// Start with the window hidden and only the menu-bar item live.
+    ///
+    /// Refused when residency is off: a hidden window with no tray and no
+    /// hotkey is an app the user cannot reach, and the login item that
+    /// asks for this is exactly the caller who would not be watching.
+    pub fn start_in_background(&mut self) {
+        if self.config.app.menu_bar_resident {
+            self.start_hidden = true;
+            self.main_visible = false;
+        } else {
+            eprintln!(
+                "note: --background ignored because menu-bar residency is off \
+                 (Settings \u{203A} Keep Schl8 in the menu bar)"
+            );
+        }
+    }
+
     pub fn run(self) -> anyhow::Result<()> {
         let icon_data = load_icon_data();
         // Always opaque: translucency would let other windows shine
@@ -1164,7 +1185,11 @@ impl App {
         let mut viewport = egui::ViewportBuilder::default()
             .with_title("Schl8")
             .with_inner_size([820.0, 620.0])
-            .with_min_inner_size([420.0, 320.0]);
+            .with_min_inner_size([420.0, 320.0])
+            // Hidden from the first frame when starting in the background,
+            // rather than shown and then hidden: a window that flashes
+            // open at login is the thing this exists to prevent.
+            .with_visible(!self.start_hidden);
         if let Some(icon) = icon_data {
             viewport = viewport.with_icon(std::sync::Arc::new(icon));
         }
@@ -1177,6 +1202,12 @@ impl App {
             "Schl8",
             options,
             Box::new(|cc| {
+                // A window created hidden gets no initial redraw from the
+                // OS, and everything that makes a hidden Schl8 useful —
+                // the menu-bar item, the hotkeys — is set up inside
+                // `update`. Ask for the first frame explicitly so a
+                // background start is not a process that merely exists.
+                cc.egui_ctx.request_repaint();
                 configure_style(&cc.egui_ctx);
                 theme::apply_font(&cc.egui_ctx, &self.config.appearance.font);
                 theme::apply_font_scale(&cc.egui_ctx, self.config.appearance.font_scale);

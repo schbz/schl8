@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.45] - 2026-08-08
+
+### Added
+
+- **Starting at login no longer opens a window.** The login item now
+  launches `schl8 --background`: the menu-bar item appears and the
+  global hotkeys are armed, and the window stays hidden until you ask
+  for it — a menu-bar command, a hotkey, or a file opened from Finder.
+  A login item written by an earlier version is brought up to date
+  silently on the next launch. The flag is ignored when menu-bar
+  residency is off, since a hidden window with no tray and no hotkey
+  is an app you cannot reach.
+- **Plain text and markdown are now a separate default-editor choice.**
+  Help → Install & Default Editor used to register Schl8 for every type
+  it handles in one click. Encrypted files are what Schl8 is for; taking
+  over `.md` and `.txt` means replacing whatever you open ordinary notes
+  with today, and is the decision people actually hesitate over. Two
+  buttons now. The dialog also says what macOS does not: "plain text"
+  is a parent type, so text-like files with no more specific app of
+  their own will follow — and there is no way to undo a default from
+  inside an app, only Finder's Get Info.
+
+### Fixed
+
+- **Enabling "Start at login" launched a second copy of Schl8 on the
+  spot.** The plist was loaded into launchd immediately with `RunAtLoad`
+  set, which is an instruction to run it now — while the copy you were
+  toggling the setting in was still running. It now takes effect at the
+  next login, as the setting says.
+
 ## [1.0.44] - 2026-08-04
 
 ### Added

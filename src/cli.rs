@@ -9,6 +9,15 @@ pub struct Cli {
     /// Path to an encrypted file (.gpg/.age). If omitted, a file picker is shown.
     pub file: Option<PathBuf>,
 
+    /// Start hidden: live in the menu bar with the global hotkeys armed,
+    /// and show the window only when asked (a menu-bar command, a hotkey,
+    /// or a file opened from Finder). This is what the login item passes,
+    /// so starting your Mac does not also open an empty Schl8 window.
+    /// Ignored when menu-bar residency is off, since there would then be
+    /// no way to bring the window back.
+    #[arg(long)]
+    pub background: bool,
+
     /// Headless agent commands (no window, no prompts). Write-only by
     /// design: nothing here can decrypt or touch key material — see
     /// docs/AGENT-DESIGN.md.

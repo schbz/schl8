@@ -242,8 +242,10 @@ in your browser history or a URL bar.
 
 **Finder integration.** The bundle registers as a handler for `.gpg`, `.pgp`,
 `.asc`, `.md` and `.txt`. Help → "Install & Default Editor…" makes Schl8 the
-default for all of them in one click. Or right-click any encrypted file →
-Open With → Schl8. Files can also be dragged onto the window.
+default — as two separate choices, because they are: encrypted files, and
+plain text/markdown, since the second means replacing whatever you open
+ordinary notes with today. Or right-click any file → Open With → Schl8. Files
+can also be dragged onto the window.
 
 **Signature badges.** A signed file shows a verified-signature badge with the
 signer on hover, and flags a bad or unverifiable signature rather than
@@ -606,7 +608,10 @@ and New submenus stay available. Click the Dock or menu-bar icon to bring it
 back.
 
 **Start at login.** One checkbox in Settings installs a per-user LaunchAgent,
-so Schl8 and its global hotkeys are there from boot.
+so Schl8 and its global hotkeys are there from boot — in the background. No
+window opens; the menu-bar item appears with the hotkeys armed, and the window
+shows itself only when you ask (a menu-bar command, a hotkey, a file from
+Finder).
 
 **Back Up Settings** (File → Back Up Settings…). Your `config.toml` holds no
 key material and no document text — but it does hold the *map*: which notes

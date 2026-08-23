@@ -915,14 +915,15 @@ impl InstallHelpDialog {
                 section(ui, "Make Schl8 the default editor");
                 body(
                     ui,
-                    "One click registers Schl8 as the default app for every \
-                     type it handles \u{2014} encrypted files (.gpg, .pgp, .asc, \
-                     including encrypted folder archives), markdown (.md), and \
-                     plain text (.txt). Requires the installed app bundle.",
+                    "Two separate choices, because they are. Encrypted files \
+                     are what Schl8 is for; plain text and markdown means \
+                     replacing whatever you open ordinary notes with today. \
+                     Requires the installed app bundle.",
                 );
-                ui.horizontal(|ui| {
+                use crate::macos_default_app::{self as defaults, TypeGroup};
+                let mut make_default = |ui: &mut egui::Ui, label: &str, group: TypeGroup| {
                     let btn = egui::Button::new(
-                        RichText::new("  Make Schl8 the default  ")
+                        RichText::new(format!("  {label}  "))
                             .size(13.0)
                             .color(theme::badge_text())
                             .strong(),
@@ -930,23 +931,46 @@ impl InstallHelpDialog {
                     .fill(theme::badge_bg())
                     .corner_radius(theme::RADIUS);
                     if ui.add(btn).clicked() {
-                        let failures = crate::macos_default_app::set_default_for_all();
+                        let failures = defaults::set_default_for_group(group);
                         self.status = Some(if failures.is_empty() {
                             (
-                                "Schl8 is now the default for .gpg, .pgp, .asc, .md, and .txt"
-                                    .to_string(),
+                                format!(
+                                    "Schl8 is now the default for {}",
+                                    defaults::group_extensions(group)
+                                ),
                                 false,
                             )
                         } else {
-                            (failures.join("  ·  "), true)
+                            (failures.join("  \u{B7}  "), true)
                         });
                     }
+                };
+                ui.horizontal(|ui| {
+                    make_default(ui, "Encrypted files", TypeGroup::Encrypted);
                     ui.label(
-                        RichText::new("(reversible in Finder -> Get Info)")
-                            .size(11.0)
+                        RichText::new(".gpg, .pgp, .asc \u{2014} including folder vaults")
+                            .size(11.5)
                             .color(theme::text_dim()),
                     );
                 });
+                ui.horizontal(|ui| {
+                    make_default(ui, "Plain text & markdown", TypeGroup::Plain);
+                    ui.label(
+                        RichText::new(".md and .txt")
+                            .size(11.5)
+                            .color(theme::text_dim()),
+                    );
+                });
+                body(
+                    ui,
+                    "Note that \u{201C}plain text\u{201D} is a parent type on \
+                     macOS: text-like files with no more specific app of their \
+                     own (.log, .text) will open in Schl8 too. Either choice is \
+                     reversible per type in Finder \u{2014} Get Info \
+                     (\u{2318}I) \u{203A} \u{201C}Open with:\u{201D} \u{203A} \
+                     \u{201C}Change All\u{2026}\u{201D}; macOS offers no way to \
+                     undo it from inside an app.",
+                );
                 if let Some((msg, is_error)) = &self.status {
                     ui.label(RichText::new(msg.as_str()).size(12.0).color(if *is_error {
                         theme::accent_red()

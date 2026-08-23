@@ -28,14 +28,45 @@ extern "C" {
     ) -> i32;
 }
 
-/// The types Schl8 can be made default for: (UTI, human label).
+/// The two families a user might want Schl8 to own separately.
+///
+/// Encrypted files are Schl8's reason to exist and almost nobody has
+/// another editor for them. Plain `.txt` and `.md` are a different
+/// decision: taking them over replaces whatever editor the user already
+/// uses for ordinary text, and is the choice people actually hesitate
+/// over. So the two are offered independently rather than as one
+/// all-or-nothing button.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TypeGroup {
+    /// `.gpg`, `.pgp`, `.asc` — including encrypted folder archives.
+    Encrypted,
+    /// `.md` and `.txt`.
+    Plain,
+}
+
+/// The types Schl8 can be made default for: (UTI, human label, group).
 /// The `com.functiondesk.schl8.*` UTIs are the ones the bundle
 /// exports for OpenPGP files (macOS ships none).
-pub const HANDLED_TYPES: &[(&str, &str)] = &[
-    ("com.functiondesk.schl8.gpg", "Encrypted files (.gpg, .pgp)"),
-    ("com.functiondesk.schl8.asc", "Armored files (.asc)"),
-    ("net.daringfireball.markdown", "Markdown (.md)"),
-    ("public.plain-text", "Plain text (.txt)"),
+pub const HANDLED_TYPES: &[(&str, &str, TypeGroup)] = &[
+    (
+        "com.functiondesk.schl8.gpg",
+        "Encrypted files (.gpg, .pgp)",
+        TypeGroup::Encrypted,
+    ),
+    (
+        "com.functiondesk.schl8.asc",
+        "Armored files (.asc)",
+        TypeGroup::Encrypted,
+    ),
+    (
+        "net.daringfireball.markdown",
+        "Markdown (.md)",
+        TypeGroup::Plain,
+    ),
+    // `public.plain-text` is a *parent* type: `.txt` is exactly it, but
+    // text-like files with no more specific handler of their own (.log,
+    // .text, …) fall through to whoever owns it. The dialog says so.
+    ("public.plain-text", "Plain text (.txt)", TypeGroup::Plain),
 ];
 
 /// Make Schl8 the default application for `uti`.
@@ -63,12 +94,21 @@ pub fn set_default_for(uti: &str) -> Result<()> {
     }
 }
 
-/// Make Schl8 the default for every type it handles. Returns the list
+/// Make Schl8 the default for every type in `group`. Returns the list
 /// of failures (empty on full success) so the caller can report exactly
 /// which types didn't take.
-pub fn set_default_for_all() -> Vec<String> {
+pub fn set_default_for_group(group: TypeGroup) -> Vec<String> {
     HANDLED_TYPES
         .iter()
-        .filter_map(|(uti, label)| set_default_for(uti).err().map(|e| format!("{label}: {e}")))
+        .filter(|(_, _, g)| *g == group)
+        .filter_map(|(uti, label, _)| set_default_for(uti).err().map(|e| format!("{label}: {e}")))
         .collect()
+}
+
+/// The extensions a group covers, for messages.
+pub fn group_extensions(group: TypeGroup) -> &'static str {
+    match group {
+        TypeGroup::Encrypted => ".gpg, .pgp, and .asc",
+        TypeGroup::Plain => ".md and .txt",
+    }
 }

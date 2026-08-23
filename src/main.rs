@@ -80,6 +80,15 @@ fn main() -> Result<()> {
     #[cfg(not(debug_assertions))]
     let app = app::App::new(cli.file);
 
+    let mut app = app;
+    if cli.background {
+        app.start_in_background();
+    }
+    // A login item written before `--background` existed launches the
+    // window at every boot. Our own plist, our own label: bring it up to
+    // date quietly rather than asking the user to toggle the setting.
+    login_item::refresh_if_stale();
+
     app.run()?;
 
     Ok(())
